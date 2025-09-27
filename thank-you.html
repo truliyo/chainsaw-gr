@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thank You</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+        .thank-you-container {
+            margin-top: 50px;
+        }
+        h1 {
+            color: #4CAF50;
+        }
+        .lead-status {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .status-ok {
+            background-color: #dff0d8;
+            color: #3c763d;
+        }
+        .status-double {
+            background-color: #fcf8e3;
+            color: #8a6d3b;
+        }
+        .status-potfake {
+            background-color: #f2dede;
+            color: #a94442;
+        }
+        .status-cap {
+            background-color: #d9edf7;
+            color: #31708f;
+        }
+        .status-rejected {
+            background-color: #f2dede;
+            color: #a94442;
+        }
+        .status-other {
+            background-color: #f2dede;
+            color: #a94442;
+        }
+        .lead-info {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            text-align: left;
+            display: inline-block;
+        }
+        .lead-info p {
+            margin: 5px 0;
+        }
+    </style>
+    
+    <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '614928097760903'); // Replace with your Pixel ID
+    fbq('track', 'PageView');
+    </script>
+    <noscript>
+        <img height="1" width="1" style="display:none" 
+            src="https://www.facebook.com/tr?id=614928097760903&ev=PageView&noscript=1"/>
+    </noscript>
+    <!-- End Meta Pixel Code -->
+</head>
+<body>
+    <div class="thank-you-container">
+        <h1>Thank You for Your Submission!</h1>
+        <p>We have received your information and will be in touch shortly.</p>
+        <div id="lead-id-container"></div>
+        <div id="lead-status-container"></div>
+        <div id="lead-info-container" class="lead-info" style="display: none;">
+            <h3>Lead Information</h3>
+            <p id="lead-name"></p>
+            <p id="lead-phone"></p>
+            <p id="lead-address"></p>
+            <p id="lead-timestamp"></p>
+        </div>
+    </div>
+
+    <script>
+        // Function to get URL parameters
+        function getUrlParameter(name) {
+            name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+            var regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+            var results = regex.exec(location.search);
+            return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+        }
+        
+        // Display lead ID if available
+        var leadId = getUrlParameter('lead_id');
+        var status = getUrlParameter('status');
+        
+        if (leadId) {
+            document.getElementById('lead-id-container').innerHTML = 
+                '<p>Your reference number: <strong>' + leadId + '</strong></p>';
+        }
+        
+        // Get lead information from session storage if available
+        var leadName = sessionStorage.getItem('lead_name');
+        var leadPhone = sessionStorage.getItem('lead_phone');
+        var leadAddress = sessionStorage.getItem('lead_address');
+        
+        if (leadName && leadPhone) {
+            document.getElementById('lead-info-container').style.display = 'block';
+            document.getElementById('lead-name').innerHTML = '<strong>Name:</strong> ' + leadName;
+            document.getElementById('lead-phone').innerHTML = '<strong>Phone:</strong> ' + leadPhone;
+            
+            if (leadAddress) {
+                document.getElementById('lead-address').innerHTML = '<strong>Address:</strong> ' + leadAddress;
+            }
+            
+            document.getElementById('lead-timestamp').innerHTML = '<strong>Date:</strong> ' + new Date().toLocaleString();
+        }
+        
+        // Display status message based on response
+        if (status) {
+            var statusContainer = document.getElementById('lead-status-container');
+            var statusClass = 'status-other';
+            var statusMessage = '';
+            
+            switch(status) {
+                case 'OK':
+                    statusClass = 'status-ok';
+                    statusMessage = 'Your submission has been accepted.';
+                    // Fire Meta Pixel conversion event ONLY for OK status
+                    if (typeof fbq !== 'undefined') {
+                        fbq('track', 'Lead', {
+                            content_name: 'Lead Form Submission',
+                            content_category: 'Form',
+                            value: 1.00,
+                            currency: 'USD',
+                            status: 'OK'
+                        });
+                    }
+                    break;
+                case 'DOUBLE':
+                    statusClass = 'status-double';
+                    statusMessage = 'We already have your information. Our team will contact you shortly.';
+                    // Do NOT fire Meta Pixel conversion for DOUBLE status
+                    break;
+                case 'CAP':
+                    statusClass = 'status-cap';
+                    statusMessage = 'We have reached our daily limit. Please try again tomorrow.';
+                    break;
+                case 'POT_FAKE':
+                    statusClass = 'status-potfake';
+                    statusMessage = 'Your submission is being reviewed.';
+                    break;
+                case 'REJECTED':
+                    statusClass = 'status-rejected';
+                    statusMessage = 'Your submission could not be processed. Please check your information.';
+                    break;
+                default:
+                    statusMessage = 'Your submission has been received.';
+            }
+            
+            statusContainer.innerHTML = '<div class="lead-status ' + statusClass + '">' + statusMessage + '</div>';
+        }
+    </script>
+</body>
+</html>
